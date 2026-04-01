@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compact Classy Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <!-- Top row: Clear, %, /, * -->
+    <button class="btn clear" id="clear">C</button>
+    <button class="btn extra" id="percent">%</button>
+    <button class="btn operator" data-op="/">÷</button>
+    <button class="btn operator" data-op="*">×</button>
+
+    <!-- 2nd row -->
+    <button class="btn number" data-num="7">7</button>
+    <button class="btn number" data-num="8">8</button>
+    <button class="btn number" data-num="9">9</button>
+    <button class="btn operator" data-op="-">−</button>
+
+    <!-- 3rd row -->
+    <button class="btn number" data-num="4">4</button>
+    <button class="btn number" data-num="5">5</button>
+    <button class="btn number" data-num="6">6</button>
+    <button class="btn operator" data-op="+">+</button>
+
+    <!-- 4th row -->
+    <button class="btn number" data-num="1">1</button>
+    <button class="btn number" data-num="2">2</button>
+    <button class="btn number" data-num="3">3</button>
+    <button class="btn equal" id="equals">=</button>
+
+    <!-- Bottom row -->
+    <button class="btn number zero" data-num="0">0</button>
+    <button class="btn number" data-num=".">.</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+const buttons = document.querySelectorAll('.btn');
+const clear = document.getElementById('clear');
+const equals = document.getElementById('equals');
+const percent = document.getElementById('percent');
+
+let currentInput = '';
+
+function updateDisplay(value){
+    display.textContent = value || '0';
+}
+
+// Handle all button clicks
+buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+        const num = btn.dataset.num;
+        const op = btn.dataset.op;
+
+        if(btn.id === 'clear'){
+            currentInput = '';
+            updateDisplay(currentInput);
+        } 
+        else if(btn.id === 'percent'){
+            if(currentInput !== ''){
+                try{
+                    currentInput = (eval(currentInput)/100).toString();
+                    updateDisplay(currentInput);
+                } catch{
+                    updateDisplay('Error');
+                    currentInput = '';
+                }
+            }
+        }
+        else if(btn.id === 'equals'){
+            try{
+                // Evaluate full expression
+                currentInput = eval(currentInput).toString();
+                updateDisplay(currentInput);
+            } catch{
+                updateDisplay('Error');
+                currentInput = '';
+            }
+        }
+        else if(num){
+            currentInput += num;
+            updateDisplay(currentInput);
+        }
+        else if(op){
+            currentInput += op;
+            updateDisplay(currentInput);
+        }
+    });
+});
+
+// Keyboard support
+document.addEventListener('keydown', (e)=>{
+    if((e.key >= '0' && e.key <= '9') || e.key === '.'){
+        currentInput += e.key;
+    }
+    else if(['+','-','*','/'].includes(e.key)){
+        currentInput += e.key;
+    }
+    else if(e.key==='Enter'){
+        try{
+            currentInput = eval(currentInput).toString();
+        } catch{
+            currentInput = '';
+        }
+    }
+    else if(e.key==='Backspace'){
+        currentInput = currentInput.slice(0,-1);
+    }
+    updateDisplay(currentInput);
+});
+</script>
+
+</body>
+</html>
